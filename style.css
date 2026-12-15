@@ -1,0 +1,218 @@
+/* 聖書のあゆみ（Web アプリ版）の色や形：上品・クラシック */
+/* 紙のようなクリーム色、深い緑、控えめな金色。見出しは明朝体 */
+:root {
+  --bg: #f5efe2;          /* 背景（紙の色） */
+  --card: #fffcf5;        /* カード */
+  --text: #2d2a24;
+  --sub: #7b7264;
+  --line: #e3d9c4;        /* 細い線 */
+  --gold: #b08d57;        /* 飾りの金色 */
+  --green: #2f5d46;       /* 中心の深い緑 */
+  --green-soft: rgba(47, 93, 70, 0.06);
+  --red: #a23b2e;
+  --blue: #3d5a80;
+  --shadow: 0 1px 2px rgba(80, 60, 30, .06), 0 6px 18px rgba(80, 60, 30, .05);
+  --serif: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "AppleMyungjo", "Nanum Myeongjo", "Noto Serif JP", "Noto Serif KR", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+}
+:lang(en) { --serif: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif; }
+:lang(ko) { --serif: "AppleMyungjo", "Nanum Myeongjo", "Noto Serif KR", "Hiragino Mincho ProN", Georgia, serif; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1c1915; --card: #26221c; --text: #eee6d6; --sub: #a99f8e; --line: #3e372c; --gold: #c9a86a;
+          --green: #86b596; --green-soft: rgba(134, 181, 150, 0.1); --red: #e07a6b; --blue: #8fb0d8;
+          --shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-text-size-adjust: 100%; }
+button, select, input { font: inherit; color: inherit; }
+#app { max-width: 560px; margin: 0 auto; padding: 20px 18px calc(92px + env(safe-area-inset-bottom)); }
+h1, h2, .title-big, .reading .head, .cal-head .month, .side-date, .side-count, .done-card .msg, .group-title, .alert .t, .sheet .bar-top .t, .box .n {
+  font-family: var(--serif);
+}
+h2 { font-size: 18px; font-weight: 600; margin: 0 0 6px; letter-spacing: .04em; }
+.center { text-align: center; }
+.caption { font-size: 13px; color: var(--sub); line-height: 1.6; }
+
+/* 見出しと金色の飾り線 */
+.page-head { text-align: center; margin: 6px 0 22px; }
+.page-head h1 { font-size: 28px; font-weight: 600; letter-spacing: .12em; margin: 0 0 10px; }
+.ornament { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--gold); }
+.ornament span { width: 70px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.ornament span:last-child { background: linear-gradient(90deg, var(--gold), transparent); }
+.ornament i { font-style: normal; font-size: 11px; }
+.leaf-big { color: var(--green); text-align: center; margin-top: 2px; }
+.title-big { font-size: 24px; font-weight: 600; text-align: center; letter-spacing: .1em; margin: 4px 0 20px; }
+
+/* カード（どの画面も同じ形） */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.reading { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer;
+  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 14px;
+  padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); transition: background .15s; }
+.reading:hover { background: var(--green-soft); }
+.reading .body { flex: 1; }
+.reading .head { font-size: 13px; color: var(--gold); letter-spacing: .12em; margin-bottom: 6px; }
+.reading .body > div:nth-child(2) { font-family: var(--serif); font-size: 18px; line-height: 1.5; }
+.reading .sub { font-size: 12px; color: var(--sub); margin-top: 4px; }
+.check { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gold); flex: none;
+  display: flex; align-items: center; justify-content: center; font-size: 15px; color: #fff; }
+.check.on { background: var(--green); border-color: var(--green); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.btn-link { border: 0; background: none; color: var(--green); font-weight: 600; cursor: pointer; padding: 4px 0; }
+.btn { border: 0; border-radius: 22px; padding: 10px 22px; background: var(--green); color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+.done-card { background: var(--card); border: 1px solid var(--gold); border-radius: 14px; padding: 18px; text-align: center; margin-bottom: 18px; }
+.done-card .msg { font-size: 18px; margin-bottom: 12px; }
+
+/* 進み具合 */
+.progress { margin-top: 12px; }
+.progress b { font-weight: 600; }
+.bar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 7px 0 5px; }
+.bar > div { height: 100%; background: var(--green); }
+.pct { color: var(--green); font-weight: 700; font-family: var(--serif); }
+
+/* カレンダー */
+.cal-head { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.cal-head .month { flex: 1; text-align: center; font-size: 18px; font-weight: 600; letter-spacing: .06em; }
+.cal-head button { border: 0; background: none; color: var(--green); font-size: 20px; cursor: pointer; padding: 4px 7px; border-radius: 8px; }
+.cal-head button:hover { background: var(--green-soft); }
+.cal-head .today { font-size: 14px; font-weight: 600; border: 1px solid var(--gold); border-radius: 14px; padding: 3px 10px; margin-left: 4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px 2px; text-align: center; }
+.cal-grid .wd { font-size: 12px; color: var(--sub); padding-bottom: 4px; letter-spacing: .05em; }
+.cal-grid .wd.sun { color: var(--red); }
+.cal-grid .wd.sat { color: var(--blue); }
+.day { width: 100%; max-width: 44px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; border: 1.5px solid transparent; background: none;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; padding: 0; font-family: var(--serif); }
+.day:hover { background: var(--green-soft); }
+.day.sel { border-color: var(--gold); }
+.day.today, .day.sel { color: var(--green); font-weight: 700; }
+.day .leaf { line-height: 0; color: var(--green); width: 72%; height: 72%; display: flex; align-items: center; justify-content: center; }
+.day .leaf svg { width: 100%; height: 100%; }
+.leaf-svg { display: inline-block; vertical-align: middle; }
+.status { text-align: center; color: var(--green); margin: 8px 0; font-weight: 600; }
+.status .leaf-svg { vertical-align: -4px; }
+
+/* 日付の横のカード（その日のようす） */
+.side { text-align: center; }
+.side-date { font-size: 22px; font-weight: 600; letter-spacing: .06em; margin-top: 4px; }
+.side-rule { width: 60%; height: 1px; background: var(--line); margin: 14px auto; }
+.side-label { font-size: 13px; color: var(--sub); letter-spacing: .05em; }
+.side-count { font-size: 44px; color: var(--green); font-weight: 600; line-height: 1.2; margin-top: 4px; }
+.side-count small { font-size: 16px; margin-left: 4px; color: var(--sub); }
+
+/* あゆみ */
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.box { min-height: 62px; border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 12px;
+  background: var(--card); color: var(--sub); border: 1px solid var(--line);
+  display: flex; flex-direction: column; justify-content: center; gap: 2px; word-break: break-word; }
+.box .n { font-size: 13px; }
+.box .s { font-size: 10.5px; }
+.box.reading-now { border: 1.5px solid var(--gold); color: var(--text); }
+.box.fin { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+.box .mark { font-weight: 700; color: #f1dfb4; }
+.box .reach { font-size: 10.5px; color: var(--green); }
+.box.fin .reach { color: #fff; }
+
+/* 設定 */
+.group-title { font-size: 15px; color: var(--text); margin: 26px 4px 8px; letter-spacing: .06em; }
+.list { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.item select { border: 0; background: none; color: var(--sub); text-align: right; max-width: 60%; cursor: pointer; }
+.item .val { color: var(--sub); }
+.footer { font-size: 12.5px; color: var(--sub); margin: 7px 4px 0; line-height: 1.65; }
+.item.danger { color: var(--red); cursor: pointer; justify-content: center; }
+.item.action { color: var(--green); cursor: pointer; }
+.item.action:hover, .item.danger:hover { background: var(--green-soft); }
+.switch { position: relative; width: 50px; height: 30px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch span { position: absolute; inset: 0; background: var(--line); border-radius: 15px; transition: .2s; cursor: pointer; }
+.switch span::before { content: ""; position: absolute; width: 26px; height: 26px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.switch input:checked + span { background: var(--green); }
+.switch input:checked + span::before { transform: translateX(20px); }
+
+/* 下のタブ */
+#tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--card);
+  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+#tabs button { flex: 1; max-width: 120px; border: 0; background: none; padding: 8px 0 6px; cursor: pointer; color: var(--sub); font-size: 10.5px; letter-spacing: .04em; }
+#tabs button .ic { display: block; font-size: 20px; height: 24px; margin-bottom: 2px; filter: grayscale(1); opacity: .55; }
+#tabs button .ic svg { display: block; margin: 0 auto; }
+#tabs button.on { color: var(--green); font-weight: 600; }
+#tabs button.on .ic { filter: none; opacity: 1; }
+
+/* 確認のメッセージ・下から出る画面 */
+.overlay { position: fixed; inset: 0; background: rgba(30, 24, 14, .38); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 20px; }
+.alert { background: var(--card); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 340px; overflow: hidden; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+.alert .t { font-size: 17px; font-weight: 600; padding: 20px 16px 6px; }
+.alert .m { font-size: 13.5px; padding: 4px 18px 18px; white-space: pre-line; line-height: 1.6; }
+.alert .bs { display: flex; border-top: 1px solid var(--line); }
+.alert .bs button { flex: 1; border: 0; background: none; padding: 13px; color: var(--green); cursor: pointer; font-size: 16px; }
+.alert .bs button:hover { background: var(--green-soft); }
+.alert .bs button + button { border-left: 1px solid var(--line); }
+.alert .bs button.bold { font-weight: 700; }
+.alert .bs button.red { color: var(--red); }
+.sheet { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; padding: 0 0 16px; }
+.sheet .bar-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; }
+.sheet .bar-top .t { font-weight: 600; letter-spacing: .06em; }
+.sheet .bar-top button { border: 0; background: none; color: var(--green); font-size: 16px; cursor: pointer; }
+.sheet .inner { padding: 0 16px; }
+
+/* 並べ方：スマホでは縦に1列 */
+.cols { display: flex; flex-direction: column; }
+.narrow { max-width: 640px; margin: 0 auto; }
+
+/* パソコンなど広い画面：左右2列にして、タブは上に置く */
+@media (min-width: 900px) {
+  #app { max-width: 1080px; padding: 92px 40px 48px; }
+  #tabs { top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid var(--line); padding: 0; }
+  #tabs button { max-width: 170px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 18px 0 16px; font-size: 14.5px; }
+  #tabs button .ic { display: inline-block; height: auto; margin: 0; font-size: 18px; line-height: 0; }
+  #tabs button.on { box-shadow: inset 0 -2px 0 var(--gold); }
+  .page-head { margin: 10px 0 30px; }
+  .page-head h1 { font-size: 34px; }
+  .ornament span { width: 110px; }
+  .cols { flex-direction: row; gap: 28px; align-items: flex-start; }
+  .cols .col { flex: 1; min-width: 0; }
+  .cal-cols .col:first-child { flex: 1.6; }       /* カレンダーを大きく */
+  .cal-cols .col:last-child { position: sticky; top: 92px; }
+  .cal-cols .col:first-child .card { padding: 22px 26px; }
+  .cal-cols .cal-grid { gap: 10px 6px; }
+  .cal-cols .day { max-width: 72px; font-size: 19px; }
+  .cal-cols .cal-head .month { font-size: 22px; }
+  .side { padding: 28px 20px; }
+  .side-date { font-size: 26px; }
+  .side-count { font-size: 56px; }
+  .grid3 { grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .box { min-height: 72px; }
+  .box .n { font-size: 13.5px; }
+  .sheet { max-width: 620px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .grid3 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* 周りのイラスト（麦の穂とぶどうのつる・ぶどうの実）。画面が広くて余白があるときだけ出す */
+#app { position: relative; z-index: 1; }
+body::before, body::after { content: ""; position: fixed; pointer-events: none; z-index: 0; display: none;
+  background-repeat: no-repeat; opacity: .8; }
+body::before { background-image: url(deco-left.svg); }
+body::after { background-image: url(deco-right.svg); }
+@media (prefers-color-scheme: dark) { body::before, body::after { opacity: .45; } }
+/* パソコンのように広い画面：左右の余白に、上から下まで */
+@media (min-width: 1240px) {
+  body::before, body::after { display: block; top: 76px; bottom: 0; width: calc((100vw - 1080px) / 2);
+    background-size: contain; background-position: center; }
+  body::before { left: 0; }
+  body::after { right: 0; }
+}
+/* タブレットのように少し広い画面：左下と右下の角に小さく */
+@media (min-width: 900px) and (max-width: 1239px) {
+  body::before, body::after { display: block; bottom: 0; width: 110px; height: 340px;
+    background-size: auto 100%; background-position: bottom center; opacity: .55; }
+  body::before { left: 0; }
+  body::after { right: 0; }
+}
+
+/* ホーム・通読予定・読書記録のいちばん下の真ん中に出す、開いた聖書の絵 */
+.bible-art { text-align: center; margin: 26px 0 6px; }
+.bible-art img { width: 170px; max-width: 60%; height: auto; opacity: .95; }
+@media (prefers-color-scheme: dark) { .bible-art img { opacity: .8; } }
+@media (min-width: 900px) { .bible-art { margin-top: 36px; } .bible-art img { width: 240px; } }

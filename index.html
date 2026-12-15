@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>聖書のあゆみ</title>
+  <meta name="theme-color" content="#f5efe2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="聖書のあゆみ">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 聖書のあゆみ（Web アプリ版）。画面は app.js が作る -->
+  <main id="app"></main>
+  <nav id="tabs"></nav>
+  <div id="layer"></div>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <script src="data.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+  <!-- アクセス解析（GoatCounter）：開いた回数だけを数える。読んだ記録の中身は送らない -->
+  <script data-goatcounter="https://seishonoayumi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
