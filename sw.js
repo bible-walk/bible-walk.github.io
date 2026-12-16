@@ -3,7 +3,7 @@
 // 記録は localStorage にあるので、ここでは扱わない（記録はこのファイルとは関係なく、いつも端末の中）
 // ※ アプリのファイルを足したり名前を変えたりしたときは、VERSION の数字を1つ上げる
 
-const VERSION = "bibleWalk-v2";
+const VERSION = "bibleWalk-v3";
 const FILES = [
   "./", "./index.html", "./style.css", "./data.js", "./logic.js", "./app.js", "./manifest.json",
   "./icon.png", "./icon-192.png", "./icon-512.png", "./deco-left.svg", "./deco-right.svg", "./bible.svg",
@@ -11,7 +11,10 @@ const FILES = [
 
 // 入れたとき：全部のファイルをしまう
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: "reload"：iPhone がとっておいた古いファイルを使わず、必ず GitHub から新しく受け取る
+  event.waitUntil(caches.open(VERSION)
+    .then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 
 // 新しい版になったとき：古い版でしまったファイルを片付ける
@@ -29,7 +32,8 @@ self.addEventListener("fetch", event => {
   event.respondWith(caches.open(VERSION).then(async cache => {
     const key = req.mode === "navigate" ? "./index.html" : req;
     const saved = await cache.match(key, { ignoreSearch: true });
-    const fresh = fetch(req).then(res => {
+    // cache: "no-cache"：とっておいたファイルがあっても、GitHub に新しいものがないか必ず確かめる
+    const fresh = fetch(req.url, { cache: "no-cache" }).then(res => {
       if (res && res.ok) cache.put(key, res.clone());
       return res;
     }).catch(() => null);
