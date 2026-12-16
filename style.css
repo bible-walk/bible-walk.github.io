@@ -302,3 +302,18 @@ body::after { background-image: url(deco-right.svg); }
           --green: #30b45a; --green-soft: rgba(48, 180, 90, 0.18); --red: #ff6b5e; --blue: #5aa2ff; }
   #tabs { background: rgba(28, 28, 30, .94); border-top-color: rgba(255, 255, 255, .12); }
 }
+
+/* チェックし忘れのお知らせ（ホーム）と一覧 */
+.missed { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; margin-bottom: 14px;
+  background: rgba(214, 130, 40, .1); border: 1px solid rgba(214, 130, 40, .35); border-radius: 14px; padding: 11px 14px; }
+.missed .mk { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #d6822a; color: #fff; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.missed .mt { flex: 1; }
+.missed .mc { color: var(--sub); font-size: 20px; line-height: 1; }
+.missed-row { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; text-align: left; }
+.missed-row:last-child { border-bottom: 0; }
+.missed-row:hover { background: var(--green-soft); }
+@media (max-width: 899px) {
+  .missed { border: 0; background: rgba(255, 149, 0, .12); margin-bottom: 8px; padding: 10px 14px; }
+  .missed .mk { background: #ff9500; }
+}

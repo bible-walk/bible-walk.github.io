@@ -146,6 +146,34 @@ function pageHead(title, act) {
 // 画面のいちばん下の真ん中に出す、開いた聖書の絵
 function bibleArt() { return `<div class="bible-art"><img src="bible.svg" alt=""></div>`; }
 
+// ───── チェックし忘れ ─────
+// 通読開始日から昨日までで、読む場所があるのにチェックしていない日（新しい日が上）
+// 今日・予備日・読み終えたあとの日・通読期間外の日は数えない
+function missedDays() {
+  const parts = planParts(st), e = entries(st), today = midnight(new Date());
+  const tot = { old: totalVerses(st, "old"), new: totalVerses(st, "new") };
+  const result = [];
+  let d = parts[0].from < startDay(st) ? parts[0].from : startDay(st);
+  while (d < today) {
+    const kinds = ["old", "new"].filter(kind => {
+      const r = verseRange(st, kind, d, parts);
+      return r && r[1] > r[0] && r[0] < tot[kind] && !e.has(dayKey(d) + kind);
+    });
+    if (kinds.length) result.push({ date: d, kinds });
+    d = addDays(d, 1);
+  }
+  return result.reverse();
+}
+function missedKindsText(kinds) {
+  return kinds.map(k => k === "old" ? T("旧約", "OT", "구약") : T("新約", "NT", "신약")).join(T("・", " · ", "·"));
+}
+function missedNotice() {
+  const n = missedDays().length;
+  if (!n) return "";
+  return `<button class="missed" data-act="openMissed"><span class="mk">!</span>
+    <span class="mt">${esc(T(`チェックしていない日が${n}日あります`, n === 1 ? "1 day not checked" : `${n} days not checked`, `체크하지 않은 날이 ${n}일 있습니다`))}</span><span class="mc">›</span></button>`;
+}
+
 // ───── ホーム ─────
 function progressRow(title, kind) {
   const total = totalVerses(st, kind), read = Math.min(readCount(st, kind), total);
@@ -159,6 +187,7 @@ function homePage() {
                 : f === "over" ? T("通読期間が終わりました", "Your reading period has ended", "통독 기간이 끝났습니다") : null;
   return `${pageHead(T("聖書のあゆみ", "Bible Walk", "성경의 발걸음"))}
     ${doneMsg ? `<div class="done-card"><div class="msg">${esc(doneMsg)}</div><button class="btn" data-act="openRestart">${T("もう一度はじめる", "Start again", "다시 시작하기")}</button></div>` : ""}
+    ${missedNotice()}
     <div class="leaf-big">${leafIcon(52)}</div>
     <div class="title-big">${T("今日の聖書", "Today's Reading", "오늘의 성경")}</div>
     <div class="cols"><div class="col">
@@ -385,6 +414,14 @@ function sheetHTML() {
     return `<div class="sheet"><div class="bar-top"><span></span><span class="t">${T("読む予定日", "Reading date", "읽을 날짜")}</span>
       <button data-act="closeSheet">${T("閉じる", "Close", "닫기")}</button></div><div class="inner" style="padding-top:14px">${calendar("sel", ui.selected, null)}</div></div>`;
   }
+  if (ui.sheet === "missed") {
+    const rows = missedDays().map(m => `<button class="item missed-row" data-act="pickMissed" data-day="${toSec(m.date)}">
+      <span>${esc(appDate(m.date))}</span><span class="val">${esc(missedKindsText(m.kinds))}　›</span></button>`).join("");
+    return `<div class="sheet"><div class="bar-top"><span></span><span class="t">${T("チェックしていない日", "Unchecked days", "체크하지 않은 날")}</span>
+      <button data-act="closeSheet">${T("閉じる", "Close", "닫기")}</button></div>
+      <div class="inner" style="padding-top:14px"><div class="list">${rows || `<div class="item">${T("ありません", "None", "없습니다")}</div>`}</div>
+      <p class="footer">${T("日付を押すと、ホームでその日の分をチェックできます。", "Tap a date to check that day's reading on the Home tab.", "날짜를 누르면 홈에서 그날 분량을 체크할 수 있습니다.")}</p></div></div>`;
+  }
   if (ui.sheet === "start") {
     return `<div class="sheet"><div class="bar-top"><button data-act="closeSheet">${T("やめる", "Cancel", "취소")}</button>
       <span class="t">${T("通読開始日", "Start date", "통독 시작일")}</span><button data-act="decideStart"><b>${T("決定", "Done", "결정")}</b></button></div>
@@ -482,6 +519,8 @@ document.addEventListener("click", ev => {
         [CANCEL(), { label: T("変更する", "Change", "변경"), style: "bold", act: () => { setStart(st, ui.pendingStart); ui.sheet = null; save(); render(); } }]);
       break;
     case "openRestart": openRestart(); break;
+    case "openMissed": ui.sheet = "missed"; render(); break;
+    case "pickMissed": ui.selected = midnight(fromSec(Number(el.dataset.day))); ui.sheet = null; ui.tab = "home"; render(); window.scrollTo(0, 0); break;
     case "decideRestart": {
       const r = ui.restart;
       ask(T("この内容で始めますか？", "Start with these settings?", "이 내용으로 시작할까요?"),
