@@ -297,7 +297,8 @@ function settingsPage() {
   ${T("【記録を読み込む】記録を戻したいときだけ使います。読み込むと、今の記録は読み込んだ記録に置き換わります。いちばん新しいファイルを選んでください。iPhone アプリ「聖書のあゆみ」のファイルも読み込めます。", "[Import records] Use this only when you want to restore your records. Importing replaces your current records with the imported ones. Choose the newest file. Files from the Bible Walk iPhone app can be imported too.", "[기록 가져오기] 기록을 되돌리고 싶을 때만 사용합니다. 가져오면 지금의 기록은 가져온 기록으로 바뀝니다. 가장 최신 파일을 선택해 주세요. iPhone 앱 '성경의 발걸음'의 파일도 가져올 수 있습니다.")}</p>
 
   <div class="list" style="margin-top:22px"><div class="item danger" data-act="reset">${T("記録をすべて消す", "Delete all records", "모든 기록 삭제")}</div></div>
-  <p class="footer">${T("チェックや葉っぱの記録を全部消して、今日から始め直します。聖書翻訳・通読期間・新約を読む回数の設定は残ります。", "Deletes all check marks and leaves, and starts again from today. Your Bible translation, reading period, and NT count settings are kept.", "체크와 잎사귀 기록을 모두 지우고 오늘부터 다시 시작합니다. 성경 번역·통독 기간·신약을 읽는 횟수 설정은 남습니다.")}</p></div>`;
+  <p class="footer">${T("チェックや葉っぱの記録を全部消して、今日から始め直します。聖書翻訳・通読期間・新約を読む回数の設定は残ります。", "Deletes all check marks and leaves, and starts again from today. Your Bible translation, reading period, and NT count settings are kept.", "체크와 잎사귀 기록을 모두 지우고 오늘부터 다시 시작합니다. 성경 번역·통독 기간·신약을 읽는 횟수 설정은 남습니다.")}</p>
+  <div class="list" style="margin-top:22px"><a class="item action" href="./privacy.html" style="text-decoration:none">${T("プライバシーポリシー", "Privacy Policy", "개인정보 처리방침")}<span class="val">›</span></a></div></div>`;
 }
 
 // 設定を変えたとき（翻訳・期間・回数は、確認してから変える）
