@@ -216,3 +216,89 @@ body::after { background-image: url(deco-right.svg); }
 .bible-art img { width: 170px; max-width: 60%; height: auto; opacity: .95; }
 @media (prefers-color-scheme: dark) { .bible-art img { opacity: .8; } }
 @media (min-width: 900px) { .bible-art { margin-top: 36px; } .bible-art img { width: 240px; } }
+
+/* ───── スマホ（はばがせまい画面）：iPhone アプリと同じような見た目 ───── */
+/* パソコン（はば 900 以上）は上のクラシックなデザインのまま。ここはスマホ・縦向きのタブレットだけ */
+/* 開いたときに、なるべくスクロールしないで1画面に収まるように、すき間を小さくしている */
+@media (max-width: 899px) {
+  :root { --bg: #f2f2f7; --card: #ffffff; --text: #1c1c1e; --sub: #6e6e73; --line: #d8d8dc; --gold: #2e9d4f;
+          --green: #2e9d4f; --green-soft: rgba(46, 157, 79, 0.09); --red: #d93025; --blue: #1a73e8; --shadow: none; }
+  h1, h2, .title-big, .reading .head, .reading .body > div:nth-child(2), .cal-head .month, .side-date, .side-count,
+  .done-card .msg, .group-title, .alert .t, .sheet .bar-top .t, .box .n, .day, .pct { font-family: var(--sans); }
+  #app { padding: 10px 16px calc(74px + env(safe-area-inset-bottom)); }
+
+  /* 見出し：iPhone のように左寄せの大きな太字。金色の飾り線は出さない */
+  .page-head { text-align: left; margin: 0 0 8px; }
+  .page-head h1 { font-size: 30px; font-weight: 700; letter-spacing: 0; margin: 0; }
+  .ornament { display: none; }
+  .leaf-big { margin: 0; line-height: 0; }
+  .leaf-big svg { width: 38px; height: 38px; }
+  .title-big { font-size: 22px; font-weight: 700; letter-spacing: 0; margin: 2px 0 10px; }
+
+  /* カード：ふちや影のない、白い角丸 */
+  .card { border: 0; box-shadow: none; border-radius: 14px; padding: 11px 14px; margin-bottom: 9px; }
+  .reading { background: var(--green-soft); border: 0; box-shadow: none; border-radius: 14px; padding: 11px 14px; margin-bottom: 9px; gap: 12px; }
+  .reading:hover { background: var(--green-soft); }
+  .reading .head { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: 0; margin-bottom: 2px; }
+  .reading .body > div:nth-child(2) { font-size: 15.5px; line-height: 1.4; }
+  .reading .sub { margin-top: 2px; }
+  .check { width: 26px; height: 26px; border: 2px solid #c7c7cc; }
+  .check.on { background: var(--green); border-color: var(--green); }
+  .done-card { border: 0; background: var(--green-soft); padding: 12px; margin-bottom: 10px; }
+  .done-card .msg { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .btn { border-radius: 10px; letter-spacing: 0; }
+
+  /* 進み具合 */
+  h2 { font-size: 17px; font-weight: 700; letter-spacing: 0; margin-bottom: 2px; }
+  .progress { margin-top: 6px; }
+  .progress b { font-weight: 700; font-size: 15px; }
+  .bar { height: 6px; margin: 4px 0 2px; }
+  .caption { font-size: 12px; line-height: 1.45; }
+  #app > p.caption { margin: 4px 2px 0; }
+
+  /* カレンダー：マスを少し小さくして、1画面に収める */
+  .cal-cols .col:first-child .card, .sheet .card { padding: 8px 8px 6px; }
+  .cal-head { margin-bottom: 4px; padding-bottom: 4px; border-bottom: 0; }
+  .cal-head .month { font-size: 17px; font-weight: 700; letter-spacing: 0; }
+  .cal-head .today { border: 0; padding: 3px 6px; }
+  .cal-grid { gap: 1px 0; }
+  .cal-grid .wd { padding-bottom: 2px; }
+  .day { max-width: 38px; font-size: 16px; border-width: 2px; }
+  .day.sel { border-color: var(--green); }
+  .status { margin: 0; }
+
+  /* 日付の横のカード：スマホでは1〜2行の小さなカードにする */
+  .side { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 12px; row-gap: 4px; padding: 10px 12px; }
+  .side-date { font-size: 16px; font-weight: 700; letter-spacing: 0; margin: 0; }
+  .side-rule { display: none; }
+  .side-label { font-size: 13px; letter-spacing: 0; }
+  .side-count { font-size: 22px; line-height: 1.2; margin: 0; }
+  .side-count small { font-size: 13px; }
+
+  /* あゆみ */
+  .box { border: 2px solid transparent; }
+  .box.reading-now { border-color: var(--green); }
+  .box .mark { color: #fff; }
+
+  /* 設定：iPhone の設定アプリのような一覧 */
+  .group-title { font-size: 13px; color: var(--sub); font-weight: 400; letter-spacing: 0; margin: 20px 4px 6px; }
+  .list { border: 0; box-shadow: none; border-radius: 10px; }
+  .item { padding: 11px 14px; }
+
+  /* 下のタブ */
+  #tabs { background: rgba(249, 249, 249, .94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-top: 1px solid rgba(0, 0, 0, .12); }
+  #tabs button { font-size: 10px; letter-spacing: 0; padding: 7px 0 5px; }
+
+  /* 確認のメッセージ・下から出る画面 */
+  .alert { border: 0; }
+  .alert .t, .sheet .bar-top .t { letter-spacing: 0; }
+  .sheet { border: 0; }
+
+  /* スマホでは、下の聖書の絵は出さない */
+  .bible-art { display: none; }
+}
+@media (max-width: 899px) and (prefers-color-scheme: dark) {
+  :root { --bg: #000000; --card: #1c1c1e; --text: #f2f2f7; --sub: #a1a1a6; --line: #3a3a3c; --gold: #30b45a;
+          --green: #30b45a; --green-soft: rgba(48, 180, 90, 0.18); --red: #ff6b5e; --blue: #5aa2ff; }
+  #tabs { background: rgba(28, 28, 30, .94); border-top-color: rgba(255, 255, 255, .12); }
+}
