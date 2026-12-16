@@ -15,6 +15,14 @@ function load() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { saved = {}; }
   const st = Object.assign({}, DEFAULTS, saved);
+  // 初めて開いたとき（保存したものが何もないとき）：ブラウザの言葉に合わせて、聖書翻訳と書名の表示を決める
+  // （英語など：NIV、韓国語：개역개정、日本語：新共同訳。日本語以外の人には、日本語の書名を出さない）
+  if (!Object.keys(saved).length) {
+    const first = ((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
+    const l = first.startsWith("ja") ? "ja" : first.startsWith("ko") ? "ko" : "en";
+    st.bible = l === "en" ? "niv" : l === "ko" ? "gaeyeok" : "shinkyodo";
+    if (l !== "ja") st.showJaNames = false;
+  }
   if (!BIBLES[st.bible]) st.bible = "shinkyodo";
   if (!st.start) st.start = toSec(midnight(new Date()));   // 初めて開いたときは今日から
   return st;
