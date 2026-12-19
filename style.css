@@ -317,3 +317,20 @@ body::after { background-image: url(deco-right.svg); }
   .missed { border: 0; background: rgba(255, 149, 0, .12); margin-bottom: 8px; padding: 10px 14px; }
   .missed .mk { background: #ff9500; }
 }
+
+/* あゆみ：書のボックスは押せるボタン。押すと章の一覧 */
+button.box { font: inherit; cursor: pointer; width: 100%; }
+button.box:hover { filter: brightness(.97); }
+.ch-head { text-align: center; margin-bottom: 12px; }
+.ch-title { font-family: var(--serif); font-size: 26px; font-weight: 700; margin-bottom: 2px; }
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; }
+.ch { min-height: 52px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); color: var(--sub);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; }
+.ch .cl { height: 16px; line-height: 0; color: var(--green); display: flex; gap: 1px; }
+.ch.done { background: var(--green-soft); color: var(--text); font-weight: 700; }
+.ch.part { border: 2px solid var(--green); color: var(--text); }
+@media (max-width: 899px) {
+  .ch-title { font-family: var(--sans); }
+  .ch { border: 2px solid transparent; }
+  .ch.part { border-color: var(--green); }
+}

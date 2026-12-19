@@ -241,20 +241,38 @@ function logPage() {
 }
 
 // ───── あゆみ ─────
-function ayumiSection(title, boxes) {
-  const html = boxes.map(b => {
+// 1つの書の章ごとの四角：{ n：章の番号, done：読み終えた回数, partial：途中まで読んだか }
+function chapterBoxes(kind, bi) {
+  const bk = books(st.bible, kind), rounds = kind === "old" ? 1 : st.ntRounds;
+  const per = flat(st.bible, kind).length, ranges = readRanges(st, kind);
+  let begin = 0;
+  for (let i = 0; i < bi; i++) begin += bk[i][1].reduce((x, y) => x + y, 0);
+  return bk[bi][1].map((count, ci) => {
+    let done = 0, partial = false;
+    for (let round = 0; round < rounds; round++) {
+      const s = begin + round * per, e = s + count;
+      if (ranges.some(r => r[0] <= s && r[1] >= e)) { done++; continue; }
+      partial = ranges.some(r => r[0] < e && r[1] > s);
+      break;
+    }
+    begin += count;
+    return { n: ci + 1, done, partial };
+  });
+}
+function ayumiSection(title, boxes, kind) {
+  const html = boxes.map((b, i) => {
     const cls = b.done > 0 ? "box fin" : b.reach !== null ? "box reading-now" : "box";
-    return `<div class="${cls}"><div class="n">${esc(b.name)}</div>${b.sub.map(s => `<div class="s">${esc(s)}</div>`).join("")}
+    return `<button class="${cls}" data-act="openBook" data-kind="${kind}" data-i="${i}"><div class="n">${esc(b.name)}</div>${b.sub.map(s => `<div class="s">${esc(s)}</div>`).join("")}
       ${b.done > 0 ? `<div class="mark">${"✓".repeat(b.done)}</div>` : ""}
-      ${b.reach !== null ? `<div class="reach">${esc(T(`${b.reach}章まで`, `to ch. ${b.reach}`, `${b.reach}장까지`))}</div>` : ""}</div>`;
+      ${b.reach !== null ? `<div class="reach">${esc(T(`${b.reach}章まで`, `to ch. ${b.reach}`, `${b.reach}장까지`))}</div>` : ""}</button>`;
   }).join("");
   return `<div class="row" style="margin:18px 0 10px"><h2 style="margin:0">${esc(title)}</h2>
     <span class="caption">${boxes.filter(b => b.done > 0).length} / ${boxes.length}${T("巻", " books", "권")}</span></div><div class="grid3">${html}</div>`;
 }
 function ayumiPage() {
   return `${pageHead(T("あゆみ", "Progress", "발걸음"))}
-    ${ayumiSection(T("旧約聖書", "Old Testament", "구약성경"), bookBoxes(st, "old"))}
-    ${ayumiSection(T("新約聖書", "New Testament", "신약성경"), bookBoxes(st, "new"))}
+    ${ayumiSection(T("旧約聖書", "Old Testament", "구약성경"), bookBoxes(st, "old"), "old")}
+    ${ayumiSection(T("新約聖書", "New Testament", "신약성경"), bookBoxes(st, "new"), "new")}
     <p class="caption" style="margin-top:20px">${T("※ チェックを付けた分で、読み終えたかどうかを決めています。その書の全部の節にチェックが付くと ✓ になります。",
       "* A book is marked as finished from your check marks. When every verse of a book is checked, it gets a ✓.",
       "※ 체크한 부분으로 다 읽었는지를 판단합니다. 그 책의 모든 절에 체크가 되면 ✓가 붙습니다.")}</p>`;
@@ -423,6 +441,20 @@ function sheetHTML() {
     return `<div class="sheet"><div class="bar-top"><span></span><span class="t">${T("読む予定日", "Reading date", "읽을 날짜")}</span>
       <button data-act="closeSheet">${T("閉じる", "Close", "닫기")}</button></div><div class="inner" style="padding-top:14px">${calendar("sel", ui.selected, null)}</div></div>`;
   }
+  if (ui.sheet === "book") {
+    // 章の一覧：読み終えた章には葉っぱ（2回目も読み終えたら2枚）、途中まで読んだ章は緑の枠
+    const { kind, i } = ui.book, name = books(st.bible, kind)[i][0], subs = otherNames(st, kind, i);
+    const chs = chapterBoxes(kind, i), read = chs.filter(c => c.done > 0).length;
+    const cells = chs.map(c => `<div class="ch${c.done > 0 ? " done" : ""}${c.partial ? " part" : ""}">
+      <div class="cn">${esc(T(`${c.n}章`, `Ch. ${c.n}`, `${c.n}장`))}</div><div class="cl">${leafIcon(15).repeat(c.done)}</div></div>`).join("");
+    return `<div class="sheet"><div class="bar-top"><span></span><span class="t">${esc(name)}</span>
+      <button data-act="closeSheet">${T("閉じる", "Close", "닫기")}</button></div>
+      <div class="inner" style="padding-top:14px"><div class="ch-head"><div class="ch-title">${esc(name)}</div>
+      ${subs.map(x => `<div class="caption">${esc(x)}</div>`).join("")}
+      <div class="caption">${esc(T(`読み終えた章：${read} / ${chs.length}章`, `Chapters read: ${read} / ${chs.length}`, `다 읽은 장: ${read} / ${chs.length}장`))}</div></div>
+      <div class="ch-grid">${cells}</div>
+      <p class="footer">${T("※ その章の全部の節にチェックが付くと、葉っぱが付きます。途中まで読んだ章は緑の枠で囲みます。", "* A leaf appears when every verse of a chapter is checked. Chapters you are partway through have a green border.", "※ 그 장의 모든 절에 체크가 되면 잎사귀가 붙습니다. 도중까지 읽은 장은 초록색 테두리로 표시합니다.")}</p></div></div>`;
+  }
   if (ui.sheet === "missed") {
     const rows = missedDays().map(m => `<button class="item missed-row" data-act="pickMissed" data-day="${toSec(m.date)}">
       <span>${esc(appDate(m.date))}</span><span class="val">${esc(missedKindsText(m.kinds))}　›</span></button>`).join("");
@@ -529,6 +561,7 @@ document.addEventListener("click", ev => {
       break;
     case "openRestart": openRestart(); break;
     case "openMissed": ui.sheet = "missed"; render(); break;
+    case "openBook": ui.book = { kind: el.dataset.kind, i: Number(el.dataset.i) }; ui.sheet = "book"; render(); break;
     case "pickMissed": ui.selected = midnight(fromSec(Number(el.dataset.day))); ui.sheet = null; ui.tab = "home"; render(); window.scrollTo(0, 0); break;
     case "decideRestart": {
       const r = ui.restart;

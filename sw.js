@@ -3,7 +3,7 @@
 // 記録は localStorage にあるので、ここでは扱わない（記録はこのファイルとは関係なく、いつも端末の中）
 // ※ アプリのファイルを足したり名前を変えたりしたときは、VERSION の数字を1つ上げる
 
-const VERSION = "bibleWalk-v6";
+const VERSION = "bibleWalk-v7";
 const FILES = [
   "./", "./index.html", "./style.css", "./data.js", "./logic.js", "./app.js", "./manifest.json",
   "./icon.png", "./icon-192.png", "./icon-512.png", "./deco-left.svg", "./deco-right.svg", "./bible.svg", "./privacy.html",
