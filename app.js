@@ -125,7 +125,8 @@ function calendar(id, sel, leaves) {
   const last = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
   for (let d = 1; d <= last; d++) {
     const day = new Date(m.getFullYear(), m.getMonth(), d);
-    const cls = ["day"]; if (sameDay(day, sel)) cls.push("sel"); if (sameDay(day, today)) cls.push("today");
+    const cls = ["day"]; if (day.getDay() === 0) cls.push("sun"); else if (day.getDay() === 6) cls.push("sat");   // 日曜は赤、土曜は青
+    if (sameDay(day, sel)) cls.push("sel"); if (sameDay(day, today)) cls.push("today");
     const leaf = leaves && leaves.has(dayKey(day));
     cells += `<div><button class="${cls.join(" ")}" data-act="pick" data-cal="${id}" data-day="${toSec(day)}">${leaf ? `<span class="leaf">${leafIcon(30)}</span>` : d}</button></div>`;
   }

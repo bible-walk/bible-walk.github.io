@@ -83,6 +83,8 @@ h2 { font-size: 18px; font-weight: 600; margin: 0 0 6px; letter-spacing: .04em; 
   display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; padding: 0; font-family: var(--serif); }
 .day:hover { background: var(--green-soft); }
 .day.sel { border-color: var(--gold); }
+.day.sun { color: var(--red); }   /* 日曜日の日付は赤 */
+.day.sat { color: var(--blue); }  /* 土曜日の日付は青 */
 .day.today, .day.sel { color: var(--green); font-weight: 700; }
 .day .leaf { line-height: 0; color: var(--green); width: 72%; height: 72%; display: flex; align-items: center; justify-content: center; }
 .day .leaf svg { width: 100%; height: 100%; }
