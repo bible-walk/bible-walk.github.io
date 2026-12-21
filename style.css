@@ -227,7 +227,7 @@ body::after { background-image: url(deco-right.svg); }
           --green: #2e9d4f; --green-soft: rgba(46, 157, 79, 0.09); --red: #d93025; --blue: #1a73e8; --shadow: none; }
   h1, h2, .title-big, .reading .head, .reading .body > div:nth-child(2), .cal-head .month, .side-date, .side-count,
   .done-card .msg, .group-title, .alert .t, .sheet .bar-top .t, .box .n, .day, .pct { font-family: var(--sans); }
-  #app { padding: 10px 16px calc(74px + env(safe-area-inset-bottom)); }
+  #app { padding: calc(26px + env(safe-area-inset-top)) 16px calc(74px + env(safe-area-inset-bottom)); }   /* 上の余白：時計や電池のマークの下から26px */
 
   /* 見出し：iPhone のように左寄せの大きな太字。金色の飾り線は出さない */
   .page-head { text-align: left; margin: 0 0 8px; }
