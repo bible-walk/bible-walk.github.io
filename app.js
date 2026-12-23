@@ -10,6 +10,7 @@ const DEFAULTS = {
   years: 4, records: "", start: 0, checkedOn: "", plans: "", bible: "shinkyodo", ntRounds: 1,
   appLang: "auto", showJaNames: true, showEnNames: false, showKoNames: false,
   jaNameStyle: "shinkyodo", koNameStyle: "gaeyeok", lastExport: 0, remindAfter: 0,
+  textSize_ja: 0, textSize_en: 0, textSize_ko: 0,   // 文字の大きさ（0：標準、1：大、2：特大）。記録とは別
 };
 function load() {
   let saved = {};
@@ -98,10 +99,11 @@ const MSG = () => ({ outside: T("通読期間外", "Outside the reading period",
                      finished: T("読み終えました", "Finished", "다 읽었습니다"),
                      spare: T("予備日", "Catch-up day", "예비일") });
 function readingCard(title, kind) {
-  const on = isDone(st, ui.selected, kind), sub = subLine(st, kind, ui.selected);
+  const on = isDone(st, ui.selected, kind), subs = subParts(kind, ui.selected);
+  // 読む場所は聖書の言葉の大きさ、ほかの言葉の書名は1行ずつ、それぞれの言葉の大きさ
   return `<button class="reading" data-act="toggle" data-kind="${kind}">
-    <div class="body"><div class="head">${esc(title)}</div><div>${esc(passage(st, kind, ui.selected, MSG()))}</div>
-    ${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div>
+    <div class="body"><div class="head">${esc(title)}</div><div class="lt-${bibleLanguage(st.bible)}">${esc(passage(st, kind, ui.selected, MSG()))}</div>
+    ${subs.map(x => `<div class="sub lt-${x.l}">${esc(x.t)}</div>`).join("")}</div>
     <div class="check ${on ? "on" : ""}">${on ? "✓" : ""}</div></button>`;
 }
 function readings() {
@@ -147,9 +149,11 @@ function setCalDate(id, d) {
 }
 
 // ───── 見出し（タイトルと、その下の金色の飾り線） ─────
-function pageHead(title, act) {
+function pageHead(title, act, aa) {
   const tap = act ? ` data-act="${act}" style="touch-action:manipulation;-webkit-user-select:none;user-select:none"` : "";
-  return `<header class="page-head"><h1${tap}>${esc(title)}</h1><div class="ornament"><span></span><i>✦</i><span></span></div></header>`;
+  // aa：右上に「Aa」（文字の大きさ）ボタンを出すかどうか
+  const aaBtn = aa ? `<button class="aa" data-act="openTextSize" aria-label="${esc(T("文字の大きさ", "Text size", "글자 크기"))}">Aa</button>` : "";
+  return `<header class="page-head${aa ? " has-aa" : ""}"><h1${tap}>${esc(title)}</h1>${aaBtn}<div class="ornament"><span></span><i>✦</i><span></span></div></header>`;
 }
 
 // 画面のいちばん下の真ん中に出す、開いた聖書の絵
@@ -183,6 +187,47 @@ function missedNotice() {
     <span class="mt">${esc(T(`チェックしていない日が${n}日あります`, n === 1 ? "1 day not checked" : `${n} days not checked`, `체크하지 않은 날이 ${n}일 있습니다`))}</span><span class="mc">›</span></button>`;
 }
 
+// ───── 文字の大きさ ─────
+// 日本語・英語・韓国語ごとに「標準・大・特大」。画面全体は表示言語の大きさ、ほかの言葉の書名はそれぞれの言葉の大きさ
+const TS_ZOOM = [1, 1.2, 1.4];   // 標準・大・特大の倍率
+function tsZoom(l) { return TS_ZOOM[Math.min(Math.max(Number(st["textSize_" + l]) || 0, 0), 2)]; }
+function applyTextSize() {
+  const root = document.documentElement, ds = root.style;
+  if (!ds || !ds.setProperty) return;
+  const z = tsZoom(lang());
+  ds.setProperty("--z", String(z));                         // 画面全体
+  ds.setProperty("--zt", String(1 + (z - 1) / 2));          // 下（パソコンでは上）のタブは控えめに
+  for (const l of ["ja", "en", "ko"]) ds.setProperty("--r-" + l, String(tsZoom(l) / z));   // その言葉の文字だけの倍率
+  if (root.classList) root.classList.toggle("ts-big", z > 1);
+}
+function textSizeRows() {
+  const langs = [["ja", "日本語", "聖書のあゆみ　創世記 1章"], ["en", "English", "Bible Walk  Genesis 1"], ["ko", "한국어", "성경의 발걸음  창세기 1장"]];
+  const names = [T("標準", "Standard", "표준"), T("大", "Large", "크게"), T("特大", "Extra Large", "아주 크게")];
+  const all0 = !st.textSize_ja && !st.textSize_en && !st.textSize_ko;
+  const rows = langs.map(([l, name, sample]) => `<div class="item ts-row"><div class="ts-name">${name}</div>
+    <div class="ts-sample lt-${l}">${esc(sample)}</div>
+    <div class="seg">${names.map((n, v) => `<button data-act="setTs" data-l="${l}" data-v="${v}" class="${Number(st["textSize_" + l]) === v ? "on" : ""}">${esc(n)}</button>`).join("")}</div></div>`).join("");
+  return `<div class="list">${rows}<button class="item action ts-reset" data-act="resetTs"${all0 ? " disabled" : ""}>${T("標準に戻す", "Reset to Standard", "표준으로 되돌리기")}</button></div>
+    <p class="footer">${T("日本語・英語・韓国語ごとに選べます。画面全体は表示している言葉の大きさになり、ほかの言葉の書名はそれぞれの言葉の大きさになります。選んだ大きさは、このブラウザに保存されます。",
+      "Choose a size for each language. Each screen uses the size of the app language, and book names in other languages use their own size. Your choice is saved in this browser.",
+      "일본어·영어·한국어마다 고를 수 있습니다. 화면 전체는 표시 중인 언어의 크기가 되고, 다른 언어의 책 이름은 각 언어의 크기가 됩니다. 고른 크기는 이 브라우저에 저장됩니다.")}</p>`;
+}
+// ほかの言葉の書名が、どの言葉か（otherNames と同じ順番：日本語・英語・韓国語）
+function subLangs() {
+  const main = bibleLanguage(st.bible);
+  return [["ja", st.showJaNames], ["en", st.showEnNames], ["ko", st.showKoNames]].filter(([l, on]) => on && main !== l).map(([l]) => l);
+}
+// 読む場所の下に出す、ほかの言葉の書名（{ l：言葉, t：書名 } を1行ずつ）
+function subParts(kind, date) {
+  const r = verseRange(st, kind, date);
+  if (!r || r[1] <= r[0]) return [];
+  const all = flat(st.bible, kind), rounds = kind === "old" ? 1 : st.ntRounds;
+  if (r[0] >= all.length * rounds) return [];
+  const s = all[r[0] % all.length][0], e = all[(r[1] - 1) % all.length][0];
+  const a = otherNames(st, kind, s), b = otherNames(st, kind, e), ls = subLangs();
+  return a.map((x, j) => ({ l: ls[j], t: s === e ? x : x + "〜" + b[j] }));   // 書をまたぐときは「A〜B」
+}
+
 // ───── ホーム ─────
 function progressRow(title, kind) {
   const total = totalVerses(st, kind), read = Math.min(readCount(st, kind), total);
@@ -194,7 +239,7 @@ function homePage() {
   const f = finishedState(st, new Date());
   const doneMsg = f === "done" ? T("通読おめでとうございます 🎉", "Congratulations on finishing! 🎉", "통독을 축하합니다 🎉")
                 : f === "over" ? T("通読期間が終わりました", "Your reading period has ended", "통독 기간이 끝났습니다") : null;
-  return `${pageHead(T("聖書のあゆみ", "Bible Walk", "성경의 발걸음"))}
+  return `${pageHead(T("聖書のあゆみ", "Bible Walk", "성경의 발걸음"), null, true)}
     ${doneMsg ? `<div class="done-card"><div class="msg">${esc(doneMsg)}</div><button class="btn" data-act="openRestart">${T("もう一度はじめる", "Start again", "다시 시작하기")}</button></div>` : ""}
     ${missedNotice()}
     <div class="leaf-big">${leafIcon(52)}</div>
@@ -220,7 +265,7 @@ function statusText(actual, date) {
   return "○ " + esc(T("未読", "Not read yet", "아직 안 읽음"));
 }
 function planPage() {
-  return `${pageHead(T("通読予定", "Reading Plan", "통독 계획"))}
+  return `${pageHead(T("通読予定", "Reading Plan", "통독 계획"), null, true)}
     <div class="cols cal-cols"><div class="col">${calendar("plan", ui.selected, null)}</div>
     <div class="col"><div class="card side">
       <div class="side-date">${esc(appDate(ui.selected))}</div>
@@ -263,7 +308,7 @@ function chapterBoxes(kind, bi) {
 function ayumiSection(title, boxes, kind) {
   const html = boxes.map((b, i) => {
     const cls = b.done > 0 ? "box fin" : b.reach !== null ? "box reading-now" : "box";
-    return `<button class="${cls}" data-act="openBook" data-kind="${kind}" data-i="${i}"><div class="n">${esc(b.name)}</div>${b.sub.map(s => `<div class="s">${esc(s)}</div>`).join("")}
+    return `<button class="${cls}" data-act="openBook" data-kind="${kind}" data-i="${i}"><div class="n lt-${bibleLanguage(st.bible)}">${esc(b.name)}</div>${b.sub.map((s, j) => `<div class="s lt-${subLangs()[j]}">${esc(s)}</div>`).join("")}
       ${b.done > 0 ? `<div class="mark">${"✓".repeat(b.done)}</div>` : ""}
       ${b.reach !== null ? `<div class="reach">${esc(T(`${b.reach}章まで`, `to ch. ${b.reach}`, `${b.reach}장까지`))}</div>` : ""}</button>`;
   }).join("");
@@ -303,6 +348,9 @@ function settingsPage() {
   </div>
   <p class="footer" style="white-space:pre-line">${esc(T("途中で聖書翻訳・通読期間・新約を読む回数を変えると、昨日までの予定はそのままにして、残りを今日から割り直します。何度も変えると、1日に読む量が時期によって少しずつちがってきます。\n最初からきれいに割り振り直したいときは、通読開始日を決め直してください（チェックの記録は残ります）。", "If you change the translation, reading period, or NT count midway, your schedule up to yesterday stays the same and the rest is re-divided from today. Changing them many times can make the daily amount vary over time.\nTo divide everything evenly from the beginning, set the start date again (your check marks are kept).", "도중에 성경 번역·통독 기간·신약을 읽는 횟수를 바꾸면, 어제까지의 계획은 그대로 두고 남은 부분을 오늘부터 다시 나눕니다. 여러 번 바꾸면 하루에 읽는 양이 시기에 따라 조금씩 달라집니다.\n처음부터 고르게 다시 나누고 싶을 때는 통독 시작일을 다시 정해 주세요(체크 기록은 남습니다)."))}</p>
 
+  <div class="group-title">${T("文字の大きさ", "Text size", "글자 크기")}</div>
+  ${textSizeRows()}
+
   <div class="group-title">${T("書名の表示", "Book names", "책 이름 표시")}</div>
   <div class="list">
     <div class="item"><span>${T("日本語の書名も出す", "Show Japanese book names", "일본어 책 이름도 표시")}</span>${toggleSwitch("showJaNames", st.showJaNames)}</div>
@@ -311,7 +359,7 @@ function settingsPage() {
     <div class="item"><span>${T("日本語の書名", "Japanese names", "일본어 책 이름")}</span>${select("jaNameStyle", st.jaNameStyle, [["shinkyodo", T("新共同訳", "Shinkyodo-yaku", "신공동역")], ["shinkaiyaku2", T("新改訳", "Shinkaiyaku", "신개역")]])}</div>
     <div class="item"><span>${T("韓国語の書名", "Korean names", "한국어 책 이름")}</span>${select("koNameStyle", st.koNameStyle, [["gaeyeok", "개역개정"], ["hkjv", "한글킹제임스"]])}</div>
   </div>
-  <p class="footer">${T("読む場所の下と「あゆみ」タブに、ほかの言葉の書名を小さく出します。選んでいる聖書と同じ言葉の書名は出しません。英語の書名は NIV・KJV で同じです。", "Shows book names in other languages in small type, under the passage and in the Progress tab. Names in the same language as the selected Bible are not shown. English names are the same for NIV and KJV.", "읽을 부분 아래와 '발걸음' 탭에 다른 언어의 책 이름을 작게 표시합니다. 선택한 성경과 같은 언어의 책 이름은 표시하지 않습니다. 영어 책 이름은 NIV와 KJV가 같습니다.")}</p>
+  <p class="footer">${T("読む場所の下と「あゆみ」タブに、ほかの言葉の書名を出します。選んでいる聖書と同じ言葉の書名は出しません。英語の書名は NIV・KJV で同じです。", "Shows book names in other languages under the passage and in the Progress tab. Names in the same language as the selected Bible are not shown. English names are the same for NIV and KJV.", "읽을 부분 아래와 '발걸음' 탭에 다른 언어의 책 이름을 표시합니다. 선택한 성경과 같은 언어의 책 이름은 표시하지 않습니다. 영어 책 이름은 NIV와 KJV가 같습니다.")}</p>
 
   <div class="group-title">${T("記録の引っ越し", "Move your records", "기록 옮기기")}</div>
   <div class="list">
@@ -450,11 +498,15 @@ function sheetHTML() {
       <div class="cn">${esc(T(`${c.n}章`, `Ch. ${c.n}`, `${c.n}장`))}</div><div class="cl">${leafIcon(15).repeat(c.done)}</div></div>`).join("");
     return `<div class="sheet"><div class="bar-top"><span></span><span class="t">${esc(name)}</span>
       <button data-act="closeSheet">${T("閉じる", "Close", "닫기")}</button></div>
-      <div class="inner" style="padding-top:14px"><div class="ch-head"><div class="ch-title">${esc(name)}</div>
-      ${subs.map(x => `<div class="caption">${esc(x)}</div>`).join("")}
+      <div class="inner" style="padding-top:14px"><div class="ch-head"><div class="ch-title lt-${bibleLanguage(st.bible)}">${esc(name)}</div>
+      ${subs.map((x, j) => `<div class="caption lt-${subLangs()[j]}">${esc(x)}</div>`).join("")}
       <div class="caption">${esc(T(`読み終えた章：${read} / ${chs.length}章`, `Chapters read: ${read} / ${chs.length}`, `다 읽은 장: ${read} / ${chs.length}장`))}</div></div>
       <div class="ch-grid">${cells}</div>
       <p class="footer">${T("※ その章の全部の節にチェックが付くと、葉っぱが付きます。途中まで読んだ章は緑の枠で囲みます。", "* A leaf appears when every verse of a chapter is checked. Chapters you are partway through have a green border.", "※ 그 장의 모든 절에 체크가 되면 잎사귀가 붙습니다. 도중까지 읽은 장은 초록색 테두리로 표시합니다.")}</p></div></div>`;
+  }
+  if (ui.sheet === "textsize") {
+    return `<div class="sheet"><div class="bar-top"><span></span><span class="t">${T("文字の大きさ", "Text size", "글자 크기")}</span>
+      <button data-act="closeSheet">${T("閉じる", "Close", "닫기")}</button></div><div class="inner" style="padding-top:14px">${textSizeRows()}</div></div>`;
   }
   if (ui.sheet === "missed") {
     const rows = missedDays().map(m => `<button class="item missed-row" data-act="pickMissed" data-day="${toSec(m.date)}">
@@ -525,6 +577,7 @@ function renderLayer() {
 function render() {
   const l = lang();
   document.documentElement.lang = l;
+  applyTextSize();
   document.title = T("聖書のあゆみ", "Bible Walk", "성경의 발걸음");
   const page = { home: homePage, plan: planPage, log: logPage, ayumi: ayumiPage, settings: settingsPage }[ui.tab];
   document.getElementById("app").innerHTML = page();
@@ -562,6 +615,9 @@ document.addEventListener("click", ev => {
       break;
     case "openRestart": openRestart(); break;
     case "openMissed": ui.sheet = "missed"; render(); break;
+    case "openTextSize": ui.sheet = "textsize"; render(); break;
+    case "setTs": st["textSize_" + el.dataset.l] = Number(el.dataset.v); save(); render(); break;
+    case "resetTs": st.textSize_ja = 0; st.textSize_en = 0; st.textSize_ko = 0; save(); render(); break;
     case "openBook": ui.book = { kind: el.dataset.kind, i: Number(el.dataset.i) }; ui.sheet = "book"; render(); break;
     case "pickMissed": ui.selected = midnight(fromSec(Number(el.dataset.day))); ui.sheet = null; ui.tab = "home"; render(); window.scrollTo(0, 0); break;
     case "decideRestart": {
