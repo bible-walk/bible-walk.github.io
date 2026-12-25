@@ -382,4 +382,5 @@ button.box:hover { filter: brightness(.97); }
   .ts-big .cal-head .month { white-space: nowrap; }
   .ts-big .grid3 { grid-template-columns: repeat(2, 1fr); }
   .ts-big .item { flex-wrap: wrap; }
+  .ts-big .item select { max-width: 100%; margin-left: auto; }   /* 折り返したとき「ブラウザに合わせる」などが途中で切れないように */
 }
